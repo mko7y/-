@@ -1,0 +1,68 @@
+<!DOCTYPE html><html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تقييم الشقق</title>
+  <style>
+    body {font-family: Arial; background:#f4f6f8; margin:0}
+    header {background:#1e2a38; color:#fff; padding:20px; text-align:center; font-size:24px}
+    .container {padding:20px; display:flex; flex-wrap:wrap; gap:20px; justify-content:center}
+    .card {background:#fff; width:320px; border-radius:15px; box-shadow:0 5px 15px rgba(0,0,0,0.1); overflow:hidden}
+    .card img {width:100%; height:180px; object-fit:cover}
+    .content {padding:15px}
+    .stars span {font-size:22px; cursor:pointer; color:gray}
+    .stars span.active {color:gold}
+    textarea {width:100%; margin-top:10px; padding:8px; border-radius:8px; border:1px solid #ccc}
+    button {margin-top:10px; padding:10px; width:100%; border:none; border-radius:8px; background:#27ae60; color:#fff; cursor:pointer}
+    .comments {margin-top:10px; font-size:14px; text-align:right}
+  </style>
+</head>
+<body><header>🏢 موقع تقييم الشقق</header><div class="container" id="apartments"></div><script>
+const data = [
+  {id:1, name:"شقة فاخرة", img:"https://images.unsplash.com/photo-1560448204-e02f11c3d0e2"},
+  {id:2, name:"شقة اقتصادية", img:"https://images.unsplash.com/photo-1502672260266-1c1ef2d93688"},
+  {id:3, name:"شقة عائلية", img:"https://images.unsplash.com/photo-1522708323590-d24dbb6b0267"}
+];
+
+const container = document.getElementById("apartments");
+
+function load() {
+  container.innerHTML = "";
+  data.forEach(a => {
+    let stored = JSON.parse(localStorage.getItem("apt"+a.id)) || {rating:0, comments:[]};
+
+    let card = document.createElement("div");
+    card.className = "card";
+
+    card.innerHTML = `
+      <img src="${a.img}">
+      <div class="content">
+        <h3>${a.name}</h3>
+        <div class="stars" id="stars${a.id}">
+          ${[1,2,3,4,5].map(i=>`<span onclick="rate(${a.id},${i})">★</span>`).join('')}
+        </div>
+        <p>التقييم الحالي: ${stored.rating} ⭐</p>
+        <textarea id="comment${a.id}" placeholder="اكتب تعليقك..."></textarea><button onclick="addComment(${a.id})">إضافة تعليق</button>
+    <div class="comments">${stored.comments.map(c=>`<div>💬 ${c}</div>`).join('')}</div>
+  </div>
+`;
+
+container.appendChild(card);
+updateStars(a.id, stored.rating);
+
+}); }
+
+function rate(id, value) { let stored = JSON.parse(localStorage.getItem("apt"+id)) || {rating:0, comments:[]}; stored.rating = value; localStorage.setItem("apt"+id, JSON.stringify(stored)); load(); }
+
+function updateStars(id, rating) { let stars = document.querySelectorAll(#stars${id} span); stars.forEach((s,i)=>{ if(i < rating) s.classList.add("active"); }); }
+
+function addComment(id) { let input = document.getElementById("comment"+id); let text = input.value; if(!text) return;
+
+let stored = JSON.parse(localStorage.getItem("apt"+id)) || {rating:0, comments:[]}; stored.comments.push(text); localStorage.setItem("apt"+id, JSON.stringify(stored));
+
+input.value = ""; load(); }
+
+load(); </script>
+
+</body>
+</html>
